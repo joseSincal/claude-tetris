@@ -16,6 +16,15 @@ const COLORS = [
   '#90a4ae', // Tuerca - gris metálico
 ];
 
+const SKINS = ['retro', 'neon', 'pastel', 'pixel-art'];
+
+const SKIN_PALETTES = {
+  retro: ['#4dd0e1', '#ffd54f', '#ba68c8', '#81c784', '#e57373', '#64b5f6', '#ffb74d', '#90a4ae'],
+  neon: ['#00e5ff', '#fff176', '#e040fb', '#69f0ae', '#ff1744', '#448aff', '#ff9100', '#b0bec5'],
+  pastel: ['#a8dadc', '#ffe8a3', '#d8b4e2', '#b5e2b0', '#f4a6a6', '#a9c9f4', '#f7c99e', '#cfd8dc'],
+  'pixel-art': ['#4dd0e1', '#ffd54f', '#ba68c8', '#81c784', '#e57373', '#64b5f6', '#ffb74d', '#90a4ae'],
+};
+
 const PIECES = [
   null,
   [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]], // I
@@ -60,6 +69,7 @@ const btnResume = document.getElementById('btn-resume');
 const btnRestartMenu = document.getElementById('btn-restart-menu');
 const btnShowControls = document.getElementById('btn-show-controls');
 const btnBack = document.getElementById('btn-back');
+const skinSelect = document.getElementById('skin-select');
 
 const THEME_KEY = 'tetris-theme';
 const START_LEVEL_KEY = 'tetris-start-level';
@@ -68,11 +78,13 @@ const RECORDS_KEY = 'tetris-records';
 const BEST_COMBO_KEY = 'tetris-best-combo';
 const MAX_LINES_KEY = 'tetris-max-lines';
 const MAX_RECORDS = 5;
+const SKIN_KEY = 'tetris-skin';
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 let combo, maxCombo;
 let gridLineColor = '#22222e';
 let pendingRecord = null;
+let skin = 'retro';
 
 function loadRecords() {
   try {
@@ -196,6 +208,29 @@ themeToggle.addEventListener('change', () => {
   const theme = themeToggle.checked ? 'light' : 'dark';
   localStorage.setItem(THEME_KEY, theme);
   applyTheme(theme);
+  themeToggle.blur();
+});
+
+function applySkin(newSkin) {
+  skin = newSkin;
+  document.documentElement.dataset.skin = skin;
+  gridLineColor = getComputedStyle(document.documentElement).getPropertyValue('--grid-line').trim();
+  skinSelect.value = skin;
+  if (current) {
+    draw();
+    drawNext();
+  }
+}
+
+function initSkin() {
+  const saved = localStorage.getItem(SKIN_KEY);
+  applySkin(SKINS.includes(saved) ? saved : 'retro');
+}
+
+skinSelect.addEventListener('change', () => {
+  localStorage.setItem(SKIN_KEY, skinSelect.value);
+  applySkin(skinSelect.value);
+  skinSelect.blur();
 });
 
 function speedForLevel(lvl) {
@@ -339,16 +374,84 @@ function updateHUD() {
   levelEl.textContent = level;
 }
 
+function roundRectPath(context, x, y, w, h, r) {
+  context.beginPath();
+  context.moveTo(x + r, y);
+  context.arcTo(x + w, y, x + w, y + h, r);
+  context.arcTo(x + w, y + h, x, y + h, r);
+  context.arcTo(x, y + h, x, y, r);
+  context.arcTo(x, y, x + w, y, r);
+  context.closePath();
+}
+
+function drawBlockRetro(context, px, py, s, color) {
+  context.fillStyle = color;
+  context.fillRect(px, py, s, s);
+  context.fillStyle = 'rgba(255,255,255,0.12)';
+  context.fillRect(px, py, s, 4);
+}
+
+function drawBlockNeon(context, px, py, s, color) {
+  context.shadowColor = color;
+  context.shadowBlur = 12;
+  context.fillStyle = color;
+  context.fillRect(px, py, s, s);
+  context.shadowBlur = 0;
+  context.strokeStyle = color;
+  context.lineWidth = 1;
+  context.strokeRect(px + 0.5, py + 0.5, s - 1, s - 1);
+  context.fillStyle = 'rgba(255,255,255,0.18)';
+  context.fillRect(px, py, s, 3);
+}
+
+function drawBlockPastel(context, px, py, s, color) {
+  const r = 5;
+  context.fillStyle = color;
+  roundRectPath(context, px, py, s, s, r);
+  context.fill();
+  context.fillStyle = 'rgba(255,255,255,0.28)';
+  roundRectPath(context, px, py, s, Math.max(3, s * 0.35), r);
+  context.fill();
+}
+
+function drawBlockPixelArt(context, px, py, s, color) {
+  context.fillStyle = color;
+  context.fillRect(px, py, s, s);
+  const cell = Math.max(3, Math.floor(s / 6));
+  for (let ry = 0; ry < s; ry += cell) {
+    for (let rx = 0; rx < s; rx += cell) {
+      const dark = ((rx / cell + ry / cell) % 2) === 0;
+      context.fillStyle = dark ? 'rgba(0,0,0,0.14)' : 'rgba(255,255,255,0.14)';
+      context.fillRect(px + rx, py + ry, cell, cell);
+    }
+  }
+  context.strokeStyle = 'rgba(0,0,0,0.35)';
+  context.lineWidth = 1;
+  context.strokeRect(px + 0.5, py + 0.5, s - 1, s - 1);
+}
+
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  const color = SKIN_PALETTES[skin][colorIndex - 1];
+  const px = x * size + 1;
+  const py = y * size + 1;
+  const s = size - 2;
+  context.save();
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
-  context.globalAlpha = 1;
+  switch (skin) {
+    case 'neon':
+      drawBlockNeon(context, px, py, s, color);
+      break;
+    case 'pastel':
+      drawBlockPastel(context, px, py, s, color);
+      break;
+    case 'pixel-art':
+      drawBlockPixelArt(context, px, py, s, color);
+      break;
+    default:
+      drawBlockRetro(context, px, py, s, color);
+  }
+  context.restore();
 }
 
 function drawGrid() {
@@ -513,7 +616,12 @@ function init() {
   animId = requestAnimationFrame(loop);
 }
 
+const GAME_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space', 'KeyX', 'KeyP'];
+
 document.addEventListener('keydown', e => {
+  if (GAME_KEYS.includes(e.code) && document.activeElement !== document.body) {
+    document.activeElement.blur();
+  }
   if (e.code === 'KeyP' || e.code === 'Escape') { e.preventDefault(); togglePause(); return; }
   if (paused || gameOver) return;
   switch (e.code) {
@@ -524,10 +632,12 @@ document.addEventListener('keydown', e => {
       if (!collide(current.shape, current.x + 1, current.y)) current.x++;
       break;
     case 'ArrowDown':
+      e.preventDefault();
       softDrop();
       break;
     case 'ArrowUp':
     case 'KeyX':
+      e.preventDefault();
       tryRotate();
       break;
     case 'Space':
@@ -543,4 +653,5 @@ restartBtn.addEventListener('click', init);
 initTheme();
 initStartLevel();
 renderSidePanelRecords();
+initSkin();
 init();
