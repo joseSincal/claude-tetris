@@ -325,3 +325,138 @@ kbd {
   align-items: center;
   gap: 4px;
 }
+
+/* ---- Records ---- */
+.records-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.records-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--controls-text);
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+.records-list li .rec-rank {
+  color: var(--panel-label);
+  width: 14px;
+  flex-shrink: 0;
+}
+
+.records-list li .rec-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.records-list li .rec-score {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.records-list li.empty {
+  color: var(--controls-text);
+  font-style: italic;
+}
+
+.records-list li.highlight {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.records-list li.highlight .rec-name,
+.records-list li.highlight .rec-score,
+.records-list li.highlight .rec-rank {
+  color: var(--accent-contrast);
+}
+
+.records-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--controls-text);
+  margin-top: 4px;
+}
+
+.reset-records-btn {
+  margin-top: 6px;
+  background: transparent;
+  color: var(--controls-text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 10px;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.reset-records-btn:hover {
+  background: var(--kbd-bg);
+  color: var(--text);
+}
+
+/* ---- Name entry / overlay records ---- */
+.name-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.name-entry.hidden,
+.overlay-records.hidden {
+  display: none;
+}
+
+.new-record-msg {
+  color: var(--overlay-title);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+#player-name-input {
+  background: var(--kbd-bg);
+  border: 1px solid var(--kbd-border);
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-size: 13px;
+  color: var(--text);
+  text-align: center;
+  width: 160px;
+}
+
+#save-score-btn {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border: none;
+  border-radius: 6px;
+  padding: 6px 20px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+#save-score-btn:hover {
+  background: var(--accent-hover);
+}
+
+.overlay-records {
+  width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
