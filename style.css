@@ -151,6 +151,18 @@ kbd {
   color: var(--kbd-text);
 }
 
+/* ---- Skin select ---- */
+#skin-select {
+  background: var(--kbd-bg);
+  color: var(--text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
 /* ---- Theme switch ---- */
 .theme-switch {
   position: relative;
@@ -245,4 +257,36 @@ kbd {
 
 #restart-btn:hover {
   background: var(--accent-hover);
+}
+
+/* ---- Skins ---- */
+:root[data-skin="neon"] {
+  --board-bg: #000000;
+  --grid-line: rgba(0, 229, 255, 0.15);
+}
+
+:root[data-skin="neon"] #board,
+:root[data-skin="neon"] #next-canvas {
+  border-color: rgba(0, 229, 255, 0.4);
+  box-shadow: 0 0 40px rgba(0, 229, 255, 0.35), 0 0 80px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="light"][data-skin="pastel"] {
+  --board-bg: #fdf6f0;
+  --grid-line: #f0e0e8;
+}
+
+:root[data-theme="dark"][data-skin="pastel"] {
+  --board-bg: #262032;
+  --grid-line: #362e44;
+}
+
+:root[data-skin="pastel"] #board,
+:root[data-skin="pastel"] #next-canvas {
+  border-radius: 14px;
+}
+
+:root[data-skin="pixel-art"] #board,
+:root[data-skin="pixel-art"] #next-canvas {
+  image-rendering: pixelated;
 }
